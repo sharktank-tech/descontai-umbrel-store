@@ -22,8 +22,11 @@ services:
       PROXY_AUTH_ADD: 'false'
     container_name: descontai-evolution_app_proxy_1
 
-  # Evolution API (canal WhatsApp). Publica SÓ em 127.0.0.1:8080 para que o
-  # cloudflared (network_mode: host) alcance localhost:8080 no host.
+  # Evolution API (canal WhatsApp). NÃO publica a porta no host: o acesso
+  # externo entra pelo app_proxy do Umbrel (que expõe 8080) e, em produção,
+  # pelo Cloudflare Tunnel (cloudflared em network_mode: host -> localhost:8080).
+  # O container escuta 8080 apenas internamente na rede do compose; quem
+  # "publica" a porta para fora é o app_proxy, não este serviço.
   app:
     image: evoapicloud/evolution-api:v2.3.6
     container_name: descontai-evolution_app_1
