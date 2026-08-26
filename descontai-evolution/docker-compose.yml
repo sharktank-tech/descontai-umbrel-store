@@ -28,8 +28,6 @@ services:
     image: evoapicloud/evolution-api:v2.3.6
     container_name: descontai-evolution_app_1
     restart: on-failure
-    ports:
-      - "127.0.0.1:8080:8080"
     env_file:
       - ${APP_DATA_DIR}/data/evolution.env
     volumes:

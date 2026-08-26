@@ -2,7 +2,7 @@ manifestVersion: 1
 id: descontai-evolution
 name: DescontAí Evolution (WhatsApp)
 category: other
-version: "1.0.0"
+version: "1.0.1"
 tagline: Canal extra de promoções via Evolution API
 description: >-
   Evolution API 2.3.6 + PostgreSQL + Redis + Cloudflared (Cloudflare Tunnel)
