@@ -1,0 +1,29 @@
+manifestVersion: 1
+id: descontai-evolution
+name: DescontAí Evolution (WhatsApp)
+category: other
+version: "1.0.0"
+tagline: Canal extra de promoções via Evolution API
+description: >-
+  Evolution API 2.3.6 + PostgreSQL + Redis + Cloudflared (Cloudflare Tunnel)
+  para o canal de promoções do DescontAí. App de infraestrutura (headless),
+  empacotado como app gerenciado pelo Umbrel para sobreviver a reboot.
+
+
+  A instância WhatsApp (descontai-promocoes) e o banco persistem em volumes
+  externos já existentes (whatsapp_evolution_instances / whatsapp_evolution_db_data),
+  portanto NENHUMA instância é recriada e nenhum volume é apagado.
+developer: DescontAí
+website: https://descontai.com.br
+repo: https://github.com/sharktank-tech/Descontai
+support: https://github.com/sharktank-tech/Descontai/issues
+port: 8080
+releaseNotes: >-
+  Empacotamento como app nativo do Umbrel (Community App Store local) para
+  substituir a stack manual que não sobrevivia a reboot.
+dependencies: []
+submitter: DescontAí
+submission: https://github.com/sharktank-tech/Descontai
+path: ""
+defaultUsername: ""
+defaultPassword: ""

@@ -1,0 +1,78 @@
+# App DescontAí Evolution — empacotado para Umbrel (Community App Store local).
+# Serviços: evolution (app), db (PostgreSQL), redis, cloudflared (Cloudflare Tunnel).
+#
+# Volumes da instância e do banco SÃO EXTERNOS (já existem no host):
+#   whatsapp_evolution_instances  -> /evolution/instances (sessão WhatsApp)
+#   whatsapp_evolution_db_data    -> /var/lib/postgresql/data
+# NÃO apagar esses volumes. O Docker só os reusa (external: true).
+#
+# Segredos (fora do compose / fora do Git):
+#   ${APP_DATA_DIR}/data/evolution.env            -> vars da Evolution (reutilizar
+#                                                     AUTHENTICATION_API_KEY anterior)
+#   ${APP_DATA_DIR}/data/secrets/cloudflared-token -> token do Tunnel (chmod 600)
+version: '3.7'
+
+services:
+  # Proxy padrão do Umbrel (imagem injetada pelo umbreld). Exposição local
+  # opcional; a origem pública é o Cloudflare Tunnel (não este proxy).
+  app_proxy:
+    environment:
+      APP_HOST: descontai-evolution_app_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: 'false'
+    container_name: descontai-evolution_app_proxy_1
+
+  # Evolution API (canal WhatsApp). Publica SÓ em 127.0.0.1:8080 para que o
+  # cloudflared (network_mode: host) alcance localhost:8080 no host.
+  app:
+    image: evoapicloud/evolution-api:v2.3.6
+    container_name: descontai-evolution_app_1
+    restart: on-failure
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - ${APP_DATA_DIR}/data/evolution.env
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:16
+    container_name: descontai-evolution_db_1
+    restart: on-failure
+    env_file:
+      - ${APP_DATA_DIR}/data/evolution.env
+    volumes:
+      - evolution_db_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: descontai-evolution_redis_1
+    restart: on-failure
+
+  # Cloudflare Tunnel como container (sobrevive a reboot via lifecycle do Umbrel).
+  # network_mode: host -> localhost:8080 resolve para a Evolution no host,
+  # preservando o ingress do Tunnel (evolution-infra.date -> http://localhost:8080).
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: descontai-evolution_cloudflared_1
+    restart: on-failure
+    # O cloudflared:latest roda como nonroot (uid 65532) e NÃO leria um arquivo
+    # de token root-owned 600. Forçamos root p/ ler o secret (permanece 600 =
+    # não world-readable). Alternativa endurecida: manter nonroot e fazer
+    # chown 65532:65532 no arquivo (ver runbook).
+    user: "0:0"
+    network_mode: host
+    command: tunnel --no-autoupdate run --token-file /run/secrets/cloudflared-token
+    volumes:
+      - ${APP_DATA_DIR}/data/secrets/cloudflared-token:/run/secrets/cloudflared-token:ro
+
+volumes:
+  evolution_instances:
+    external: true
+    name: whatsapp_evolution_instances
+  evolution_db_data:
+    external: true
+    name: whatsapp_evolution_db_data
